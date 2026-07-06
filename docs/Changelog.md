@@ -6,6 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Tags: `[ADDED]`,
 
 ---
 
+## [0.6.9] — 2026-07-06
+
+### [FIXED]
+
+**Scene breakdown + series planning were 404ing on a retired Claude model.** Both `story_breakdown.py` and `series_planner.py` called `claude-sonnet-4-20250514`, which **retired on 2026-06-15** — so every scene breakdown failed in production with `anthropic.NotFoundError: model: claude-sonnet-4-20250514` (this is the error hit while showcasing with Joyce). Swapped both to `claude-sonnet-4-6` (the drop-in successor; pure model-ID change — the existing `temperature=0.7` is still valid on Sonnet 4.6, no other params needed migrating).
+
+**Admin page 403.** `/admin/providers` returned "Admin access required" because `ADMIN_EMAILS` wasn't set on the Railway **backend** service and the account email is `ingrid@striketherockentertainment.com` (not `ijfields@gmail.com`). Set `ADMIN_EMAILS` on the backend; the 403 message is now self-diagnosing (names the exact account email).
+
+---
+
 ## [0.6.8] — 2026-06-16
 
 ### [ADDED]

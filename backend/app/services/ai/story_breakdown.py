@@ -94,7 +94,7 @@ Story text:
 ---"""
 
     message = client.messages.create(
-        model="claude-sonnet-4-20250514",
+        model="claude-sonnet-4-6",
         max_tokens=2048,
         system=STORY_BREAKDOWN_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": user_prompt}],
