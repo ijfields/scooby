@@ -14,6 +14,7 @@ import anthropic
 from pydantic import ValidationError
 
 from app.core.config import settings
+from app.core.models import SERIES_PLANNER_MODEL
 from app.schemas.series_plan import SeriesPlan
 
 logger = logging.getLogger(__name__)
@@ -117,7 +118,7 @@ Create a series of standalone 60-90 second visual story episodes from this conte
 Each episode should have a unique angle and be self-contained."""
 
     message = client.messages.create(
-        model="claude-sonnet-4-6",
+        model=SERIES_PLANNER_MODEL,
         max_tokens=8192,
         system=SERIES_PLANNER_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": user_prompt}],

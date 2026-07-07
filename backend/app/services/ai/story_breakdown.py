@@ -7,6 +7,7 @@ import anthropic
 from pydantic import BaseModel, Field
 
 from app.core.config import settings
+from app.core.models import SCENE_BREAKDOWN_MODEL
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +95,7 @@ Story text:
 ---"""
 
     message = client.messages.create(
-        model="claude-sonnet-4-6",
+        model=SCENE_BREAKDOWN_MODEL,
         max_tokens=2048,
         system=STORY_BREAKDOWN_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": user_prompt}],

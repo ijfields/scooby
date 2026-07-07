@@ -6,6 +6,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Tags: `[ADDED]`,
 
 ---
 
+## [0.6.10] — 2026-07-06
+
+### [ADDED]
+
+**Model-availability guardrails — so a retired model never silently 404s again.** The scene-breakdown outage happened because a pinned model ID was retired *with no deploy*, so nothing caught it for ~3 weeks. Now:
+- **Centralized model IDs** (`backend/app/core/models.py`) — `SCENE_BREAKDOWN_MODEL` / `SERIES_PLANNER_MODEL` + a `REQUIRED_CLAUDE_MODELS` set. One place to change, one place to validate. Both AI call sites import from it.
+- **Startup check** (FastAPI lifespan) — verifies every required model is live via the Anthropic Models API. **ENV-aware: dev/staging fails fast** (crash before you promote a broken config); **production warns loudly and keeps serving** (a transient Anthropic outage can't block a deploy). Result cached on `/health` (`status: degraded` if a required model is missing) plus a live `/health/models`.
+- **Daily scheduled check** (`app.tasks.maintenance.check_models`, Celery beat) — catches retirements that happen *between* deploys, and surfaces **newly-available models worth evaluating before promoting** (it already flagged `claude-sonnet-5` as newly available). Requires a beat process — see DEPLOY.md.
+- **Actionable failure** — `friendly_error()` now translates a model 404 into "The configured AI model is no longer available… update backend/app/core/models.py," used by the scene-breakdown task so the failed-job message is legible instead of a raw 404 dump.
+
+---
+
 ## [0.6.9] — 2026-07-06
 
 ### [FIXED]

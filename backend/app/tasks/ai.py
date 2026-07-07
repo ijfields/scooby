@@ -97,8 +97,10 @@ def generate_scene_breakdown_task(self, episode_id: str, story_text: str) -> dic
     except Exception as e:
         logger.exception("Unexpected error in scene breakdown")
         if job:
+            from app.services.generation_errors import friendly_error
+
             job.status = "failed"
-            job.error_message = str(e)
+            job.error_message = friendly_error(e)
             job.completed_at = datetime.now(timezone.utc)
             session.commit()
         raise

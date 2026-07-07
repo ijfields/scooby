@@ -60,6 +60,16 @@ class TestFriendlyError:
         msg = _friendly_error(RuntimeError("disk on fire"))
         assert "disk on fire" in msg
 
+    def test_retired_model_404_translated(self):
+        from app.services.generation_errors import friendly_error
+
+        e = RuntimeError(
+            "Error code: 404 - {'type': 'error', 'error': {'type': "
+            "'not_found_error', 'message': 'model: claude-sonnet-4-20250514'}}"
+        )
+        msg = friendly_error(e)
+        assert "no longer available" in msg and "models.py" in msg
+
 
 class TestPipelineImageProviderIntegration:
     """Tests that the pipeline correctly uses the provider registry."""

@@ -34,4 +34,12 @@ def friendly_error(e: Exception) -> str:
             "billing/quota and try again."
         )
 
+    # A retired/invalid Claude model 404s as not_found_error with "model: <id>".
+    if "not_found_error" in low or ("404" in raw and "model" in low):
+        return (
+            "The configured AI model is no longer available — it may have been "
+            "retired. Update the model ID in backend/app/core/models.py and "
+            "redeploy."
+        )
+
     return f"Generation failed: {raw[:300]}"
