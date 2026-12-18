@@ -349,7 +349,7 @@ def generate_animations_task(self, episode_id: str) -> dict:
                 session.add(asset)
                 generated += 1
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — one failed scene must not stop the rest
                 logger.error("Failed to animate scene %s: %s", scene.id, e)
                 # Non-fatal: continue with remaining scenes
 
@@ -429,7 +429,7 @@ def generate_voiceovers_task(self, episode_id: str) -> dict:
                 session.add(asset)
                 generated += 1
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — one failed scene must not stop the rest
                 logger.error("Failed to generate voiceover for scene %s: %s", scene.id, e)
                 skipped += 1
 
@@ -533,7 +533,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
             anim_result = generate_animations_task(episode_id)
             if anim_result.get("skipped"):
                 logger.info("Animation skipped (Storyboard mode) for episode %s", episode_id)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — animation is optional; pipeline continues
             logger.warning(
                 "Animation generation failed for episode %s, continuing: %s", episode_id, e
             )
@@ -545,7 +545,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
         try:
             vo_result = generate_voiceovers_task(episode_id)
             vo_skipped = vo_result.get("voiceovers_skipped", 0)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — voiceover is optional; pipeline continues
             logger.warning(
                 "Voiceover generation failed for episode %s, continuing: %s", episode_id, e
             )
@@ -559,7 +559,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
         try:
             compose_and_render_task(episode_id)
             render_succeeded = True
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — episode completes even if render fails
             logger.warning("Video render failed for episode %s: %s", episode_id, e)
 
         # Done — mark completed even without video render. compose_and_render_task

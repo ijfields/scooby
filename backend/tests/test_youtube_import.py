@@ -33,7 +33,7 @@ class TestYouTubeTranscriptService:
 
         from app.services.youtube.transcript import fetch_transcript
 
-        with pytest.raises(Exception):
+        with pytest.raises(NoTranscriptFound):
             fetch_transcript("dQw4w9WgXcQ")
 
     def test_extract_video_id_from_standard_url(self):

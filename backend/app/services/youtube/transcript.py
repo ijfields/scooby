@@ -108,6 +108,7 @@ def fetch_metadata(video_id: str) -> dict:
             capture_output=True,
             text=True,
             timeout=30,
+            check=False,
         )
         if result.returncode != 0:
             logger.error("yt-dlp metadata failed: %s", result.stderr)

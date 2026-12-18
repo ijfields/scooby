@@ -153,7 +153,7 @@ async def get_current_user(
         try:
             claims = jwt.decode(_extract_token(request), options={"verify_signature": False})
             email = claims.get("email") or claims.get("primary_email") or f"{clerk_id}@clerk.user"
-        except Exception:
+        except Exception:  # noqa: BLE001 — best-effort; any decode failure uses the fallback
             email = f"{clerk_id}@clerk.user"
         display_name = None
         avatar_url = None

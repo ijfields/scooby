@@ -59,7 +59,7 @@ def _run_ffmpeg(args: list[str], timeout: int = 120) -> None:
     """Run an ffmpeg command, raising VideoRenderError on failure."""
     cmd = [settings.FFMPEG_PATH] + args
     logger.debug("ffmpeg command: %s", " ".join(cmd))
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
     if result.returncode != 0:
         logger.error("ffmpeg stderr: %s", result.stderr[-2000:])
         raise VideoRenderError(f"ffmpeg failed (exit {result.returncode}): {result.stderr[-500:]}")
@@ -81,6 +81,7 @@ def _run_ffprobe(filepath: str) -> float:
         capture_output=True,
         text=True,
         timeout=10,
+        check=False,
     )
     try:
         return float(result.stdout.strip())

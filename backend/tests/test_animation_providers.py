@@ -134,16 +134,6 @@ class TestKlingAnimation:
         mock_client.__enter__ = MagicMock(return_value=mock_client)
         mock_client.__exit__ = MagicMock(return_value=False)
 
-        # First call = submit, second = poll, third = download
-        call_count = {"n": 0}
-        responses = [submit_resp, poll_resp, download_resp]
-
-        def side_effect(*args, **kwargs):
-            ctx = MagicMock()
-            ctx.__enter__ = MagicMock(return_value=MagicMock())
-            ctx.__exit__ = MagicMock(return_value=False)
-            return ctx
-
         mock_client.post.return_value = submit_resp
         mock_client.get.side_effect = [poll_resp, download_resp]
         mock_client_cls.return_value.__enter__ = MagicMock(return_value=mock_client)
@@ -201,7 +191,7 @@ class TestKlingProviderDelegation:
     def test_pro_provider_delegates(self, mock_animate):
         mock_animate.return_value = b"pro-video-bytes"
         provider = KlingProProvider()
-        result = provider.animate(
+        provider.animate(
             image_url="https://example.com/img.png",
             prompt="dramatic push",
             duration=8,
