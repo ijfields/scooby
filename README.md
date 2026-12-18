@@ -21,7 +21,7 @@ cd frontend && npm install && npm run dev   # → http://localhost:3001
 # 3. Backend
 cd backend
 python -m venv .venv && source .venv/Scripts/activate   # Windows
-pip install -r requirements.txt
+pip install -r requirements.lock -r requirements-dev.lock
 alembic upgrade head
 uvicorn app.main:app --reload                           # → http://localhost:8000
 
@@ -29,6 +29,21 @@ uvicorn app.main:app --reload                           # → http://localhost:8
 cd backend
 celery -A app.celery_app worker --loglevel=info -Q celery,ai_pipeline,image_gen,tts_gen,video_render,cleanup
 ```
+
+### Backend dependencies
+
+`backend/requirements.txt` lists the allowed version ranges; `requirements.lock` pins the exact
+versions that Docker, CI and local setup install (`requirements-dev.lock` does the same for the
+test and lint tools). After editing either `requirements*.txt`, regenerate the locks with
+[uv](https://docs.astral.sh/uv/) and commit them — CI fails if they're out of date:
+
+```bash
+cd backend
+uv pip compile requirements.txt --universal --python-version 3.12 -o requirements.lock
+uv pip compile requirements-dev.txt -c requirements.lock --universal --python-version 3.12 -o requirements-dev.lock
+```
+
+To upgrade a package, add `--upgrade-package <name>` (or `--upgrade` for everything) to the first command.
 
 ## Project Structure
 
