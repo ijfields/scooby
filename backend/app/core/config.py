@@ -93,8 +93,12 @@ class Settings(BaseSettings):
     @property
     def DATABASE_URL_SYNC(self) -> str:
         """Sync driver URL for Alembic migrations."""
-        url = self.DATABASE_URL
-        return url.replace("+asyncpg", "").replace("postgresql://", "postgresql://", 1)
+        # Name the driver explicitly: SQLAlchemy 2.1 changed the default for a
+        # bare postgresql:// URL to psycopg 3, but we install psycopg2-binary.
+        url = self.DATABASE_URL.replace("+asyncpg", "")
+        if url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
+        return url
 
     @property
     def allowed_origins_list(self) -> list[str]:
