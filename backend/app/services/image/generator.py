@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 import httpx
 
@@ -29,7 +30,7 @@ def generate_image(
     """
     full_prompt = f"{prompt}, {style_suffix}" if style_suffix else prompt
 
-    payload = {
+    payload: dict[str, Any] = {
         "text_prompts": [
             {"text": full_prompt, "weight": 1.0},
         ],

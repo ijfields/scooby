@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -28,20 +28,22 @@ class TestFriendlyError:
     """Tests for translating pipeline exceptions into user-facing messages."""
 
     def test_all_providers_failed_quota(self):
-        from app.services.image.providers import AllImageProvidersFailedError
         from app.services.generation_errors import friendly_error as _friendly_error
+        from app.services.image.providers import AllImageProvidersFailedError
 
         e = AllImageProvidersFailedError(
-            [("nanobanana2", "ClientError: 429 RESOURCE_EXHAUSTED depleted"),
-             ("stability", "ClientError: 429 quota")]
+            [
+                ("nanobanana2", "ClientError: 429 RESOURCE_EXHAUSTED depleted"),
+                ("stability", "ClientError: 429 quota"),
+            ]
         )
         msg = _friendly_error(e)
         assert "out of credits" in msg
         assert "nanobanana2" in msg and "stability" in msg
 
     def test_all_providers_failed_generic(self):
-        from app.services.image.providers import AllImageProvidersFailedError
         from app.services.generation_errors import friendly_error as _friendly_error
+        from app.services.image.providers import AllImageProvidersFailedError
 
         e = AllImageProvidersFailedError([("stability", "ValueError: bad key")])
         msg = _friendly_error(e)

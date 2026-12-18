@@ -58,7 +58,8 @@ def generate_image_nb2(
 
     logger.info(
         "Generating image via Nanobanana 2 (%d reference frame(s)): %s",
-        len(reference_images or []), full_prompt[:100],
+        len(reference_images or []),
+        full_prompt[:100],
     )
 
     response = client.models.generate_content(
@@ -69,10 +70,12 @@ def generate_image_nb2(
         ),
     )
 
-    for part in response.parts:
+    for part in response.parts or []:
         if part.inline_data is not None:
             image = part.as_image()
-            png_bytes = image.image_bytes
+            png_bytes = image.image_bytes if image else None
+            if not png_bytes:
+                continue
             logger.info("Nanobanana 2 image generated: %d bytes", len(png_bytes))
             return png_bytes
 

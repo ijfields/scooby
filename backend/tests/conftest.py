@@ -3,18 +3,17 @@
 from __future__ import annotations
 
 import uuid
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+# Import all models so metadata is populated
+import app.models  # noqa: F401
 from app.core.config import settings
 from app.models.base import Base
 from app.models.user import User
-
-# Import all models so metadata is populated
-import app.models  # noqa: F401
 
 # Replace only the database name at the end of the URL
 _base = settings.DATABASE_URL_ASYNC.rsplit("/", 1)[0]

@@ -68,7 +68,7 @@ async def providers_overview(
         return {
             "name": key,
             "vendor": vendor,
-            "vendor_label": VENDORS.get(vendor, vendor),
+            "vendor_label": VENDORS.get(vendor, vendor) if vendor else vendor,
             "kind": cat.get("kind"),
             "cost_model": cat.get("cost_model", "Unknown"),
             "approx_price": cat.get("approx_price", "—"),
@@ -78,9 +78,7 @@ async def providers_overview(
 
     image_providers = [_provider_row(k) for k in IMAGE_PROVIDERS]
     animation_providers = [
-        _provider_row(k)
-        for k, v in PROVIDER_CATALOG.items()
-        if v.get("kind") == "animation"
+        _provider_row(k) for k, v in PROVIDER_CATALOG.items() if v.get("kind") == "animation"
     ]
 
     return {

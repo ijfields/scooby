@@ -37,9 +37,7 @@ async def list_episodes_for_story(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Story not found")
 
     result = await db.execute(
-        select(Episode)
-        .where(Episode.story_id == story_id)
-        .order_by(Episode.created_at.desc())
+        select(Episode).where(Episode.story_id == story_id).order_by(Episode.created_at.desc())
     )
     return list(result.scalars().all())
 

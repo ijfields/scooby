@@ -35,27 +35,36 @@ def build_composition_json(session: Session, episode_id: str) -> dict:
 
         # Get latest assets for this scene
         image_asset = session.execute(
-            select(VideoAsset).where(
+            select(VideoAsset)
+            .where(
                 VideoAsset.scene_id == scene.id,
                 VideoAsset.asset_type == "image",
                 VideoAsset.is_active.is_(True),
-            ).order_by(VideoAsset.created_at.desc()).limit(1)
+            )
+            .order_by(VideoAsset.created_at.desc())
+            .limit(1)
         ).scalar_one_or_none()
 
         vo_asset = session.execute(
-            select(VideoAsset).where(
+            select(VideoAsset)
+            .where(
                 VideoAsset.scene_id == scene.id,
                 VideoAsset.asset_type == "voiceover",
                 VideoAsset.is_active.is_(True),
-            ).order_by(VideoAsset.created_at.desc()).limit(1)
+            )
+            .order_by(VideoAsset.created_at.desc())
+            .limit(1)
         ).scalar_one_or_none()
 
         anim_asset = session.execute(
-            select(VideoAsset).where(
+            select(VideoAsset)
+            .where(
                 VideoAsset.scene_id == scene.id,
                 VideoAsset.asset_type == "animation",
                 VideoAsset.is_active.is_(True),
-            ).order_by(VideoAsset.created_at.desc()).limit(1)
+            )
+            .order_by(VideoAsset.created_at.desc())
+            .limit(1)
         ).scalar_one_or_none()
 
         scene_spec: dict = {

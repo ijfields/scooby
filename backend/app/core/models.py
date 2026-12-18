@@ -14,9 +14,7 @@ SCENE_BREAKDOWN_MODEL = "claude-sonnet-4-6"
 SERIES_PLANNER_MODEL = "claude-sonnet-4-6"
 
 # Everything the startup / scheduled check must confirm is still available.
-REQUIRED_CLAUDE_MODELS: frozenset[str] = frozenset(
-    {SCENE_BREAKDOWN_MODEL, SERIES_PLANNER_MODEL}
-)
+REQUIRED_CLAUDE_MODELS: frozenset[str] = frozenset({SCENE_BREAKDOWN_MODEL, SERIES_PLANNER_MODEL})
 
 # Snapshot of the Claude catalog as of 2026-07-06. The scheduled check diffs the
 # live model list against this to surface *new* releases worth evaluating before

@@ -9,9 +9,10 @@ Revises: e6f1g5h7i9j4
 Create Date: 2026-04-26
 
 """
-from alembic import op
+
 import sqlalchemy as sa
 
+from alembic import op
 
 revision = "f7g2h8i9k0l1"
 down_revision = "e6f1g5h7i9j4"

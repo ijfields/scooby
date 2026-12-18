@@ -59,8 +59,7 @@ def animate_image(
     model = KLING_MODELS.get(model_key)
     if not model:
         raise ValueError(
-            f"Unknown animation model '{model_key}'. "
-            f"Available: {', '.join(KLING_MODELS.keys())}"
+            f"Unknown animation model '{model_key}'. Available: {', '.join(KLING_MODELS.keys())}"
         )
 
     headers = {
@@ -71,7 +70,9 @@ def animate_image(
     # Step 1: Submit the animation task
     logger.info(
         "Submitting Kling animation: model=%s, duration=%ds, prompt=%s",
-        model, duration, prompt[:80],
+        model,
+        duration,
+        prompt[:80],
     )
 
     with httpx.Client(timeout=30) as client:
@@ -124,6 +125,4 @@ def animate_image(
             error_msg = data.get("error", str(data))
             raise RuntimeError(f"Kling animation failed for task {request_id}: {error_msg}")
 
-    raise TimeoutError(
-        f"Kling animation timed out after {max_wait_seconds}s for task {request_id}"
-    )
+    raise TimeoutError(f"Kling animation timed out after {max_wait_seconds}s for task {request_id}")

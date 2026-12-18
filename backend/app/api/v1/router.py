@@ -1,6 +1,17 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import admin, assets, auth, episodes, export, generation, share, stories, styles, youtube_import
+from app.api.v1.endpoints import (
+    admin,
+    assets,
+    auth,
+    episodes,
+    export,
+    generation,
+    share,
+    stories,
+    styles,
+    youtube_import,
+)
 
 router = APIRouter(prefix="/api/v1")
 

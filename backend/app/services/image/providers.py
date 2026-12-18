@@ -136,6 +136,7 @@ class TopViewNanoBanana2Provider(_TopViewProviderBase):
     """Nano Banana 2 via TopView. Same Google model as `nanobanana2` but
     routed through TopView's billing — sidesteps Google AI Studio
     prepayment exhaustion. Cheapest at 1K (0.40 credits/image)."""
+
     name = "topview_nano_banana_2"
     model_display_name = "Nano Banana 2"
     pass_resolution = True
@@ -145,6 +146,7 @@ class TopViewNanoBananaProProvider(_TopViewProviderBase):
     """Nano Banana Pro (Gemini 3.0 Pro) via TopView. Higher quality than
     Nano Banana 2, ~2× the cost (0.80 credits/image at 1K). Use for
     premium tiers or when image quality is the bottleneck."""
+
     name = "topview_nano_banana_pro"
     model_display_name = "Nano Banana Pro"
     pass_resolution = True
@@ -154,6 +156,7 @@ class TopViewImagen4Provider(_TopViewProviderBase):
     """Google Imagen 4 via TopView. Flat 0.50 credits/image, no
     resolution parameter (the model picks). Decent fallback if both
     Nano Banana variants are unavailable."""
+
     name = "topview_imagen_4"
     model_display_name = "Imagen 4"
     pass_resolution = False
@@ -258,7 +261,8 @@ def generate_image_with_fallback(
             if attempts:
                 logger.warning(
                     "Image provider '%s' succeeded after %d prior failure(s): %s",
-                    provider.name, len(attempts),
+                    provider.name,
+                    len(attempts),
                     "; ".join(f"{n}: {e}" for n, e in attempts),
                 )
             return image_bytes, provider.name

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -58,9 +57,7 @@ async def get_scenes_with_assets(
     scenes = list(
         (
             await db.execute(
-                select(Scene)
-                .where(Scene.episode_id == episode_id)
-                .order_by(Scene.scene_order)
+                select(Scene).where(Scene.episode_id == episode_id).order_by(Scene.scene_order)
             )
         )
         .scalars()
@@ -114,7 +111,7 @@ async def get_scenes_with_assets(
                 beat_label=scene.beat_label,
                 visual_description=scene.visual_description,
                 narration_text=scene.narration_text,
-                duration_sec=scene.duration_sec,
+                duration_sec=float(scene.duration_sec) if scene.duration_sec is not None else None,
                 assets=asset_infos,
             )
         )
@@ -129,9 +126,7 @@ async def serve_asset(
 ) -> StreamingResponse:
     """Serve a generated asset (image or audio) from the database."""
     result = await db.execute(
-        select(VideoAsset)
-        .where(VideoAsset.id == asset_id)
-        .options(undefer(VideoAsset.file_data))
+        select(VideoAsset).where(VideoAsset.id == asset_id).options(undefer(VideoAsset.file_data))
     )
     asset = result.scalar_one_or_none()
 
@@ -157,9 +152,7 @@ async def episode_gallery(
     scenes = list(
         (
             await db.execute(
-                select(Scene)
-                .where(Scene.episode_id == episode_id)
-                .order_by(Scene.scene_order)
+                select(Scene).where(Scene.episode_id == episode_id).order_by(Scene.scene_order)
             )
         )
         .scalars()
@@ -201,7 +194,7 @@ async def episode_gallery(
         narration = scene.narration_text or ""
         cards_html += f"""
         <div style="background:#1a1a2e;border-radius:12px;padding:16px;margin-bottom:20px;">
-            <h3 style="color:#e0e0ff;margin:0 0 4px;">Scene {scene.scene_order}: {scene.beat_label or ''}</h3>
+            <h3 style="color:#e0e0ff;margin:0 0 4px;">Scene {scene.scene_order}: {scene.beat_label or ""}</h3>
             <p style="color:#888;font-size:13px;margin:0 0 12px;font-style:italic;">{narration[:200]}</p>
             {img_tag}
             {audio_tag}

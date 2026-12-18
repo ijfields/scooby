@@ -39,8 +39,8 @@ class Scene(Base, TimestampMixin):
     start_frame: Mapped[int | None] = mapped_column(Integer)
     end_frame: Mapped[int | None] = mapped_column(Integer)
 
-    episode: Mapped["Episode"] = relationship(back_populates="scenes")
-    video_assets: Mapped[list["VideoAsset"]] = relationship(
+    episode: Mapped[Episode] = relationship(back_populates="scenes")
+    video_assets: Mapped[list[VideoAsset]] = relationship(
         back_populates="scene", cascade="all, delete-orphan"
     )
 

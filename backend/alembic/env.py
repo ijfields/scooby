@@ -2,11 +2,10 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
 
+import app.models  # noqa: F401 — registers all models for autogenerate
 from alembic import context
-
 from app.core.config import settings
 from app.models.base import Base
-import app.models  # noqa: F401 — registers all models for autogenerate
 
 config = context.config
 

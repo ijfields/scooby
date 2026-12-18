@@ -30,7 +30,10 @@ class TestVendorBalances:
 
         balances = get_vendor_balances()
         assert balances["stability"] == {
-            "available": True, "balance": 922.4, "unit": "credits", "error": None,
+            "available": True,
+            "balance": 922.4,
+            "unit": "credits",
+            "error": None,
         }
 
     @patch("app.services.billing.httpx.get")

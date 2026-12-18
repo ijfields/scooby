@@ -4,7 +4,7 @@ import json
 import logging
 
 import anthropic
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from app.core.config import settings
 from app.core.models import SCENE_BREAKDOWN_MODEL
@@ -102,7 +102,7 @@ Story text:
         temperature=0.7,
     )
 
-    raw_response = message.content[0].text
+    raw_response = next((b.text for b in message.content if b.type == "text"), "")
     return _validate_and_parse(raw_response)
 
 
@@ -120,7 +120,7 @@ def _validate_and_parse(raw_response: str) -> SceneBreakdown:
 
     try:
         breakdown = SceneBreakdown.model_validate(data)
-    except Exception as e:
+    except ValidationError as e:
         raise StoryBreakdownError(f"Scene breakdown failed validation: {e}")
 
     total_duration = sum(beat.duration_sec for beat in breakdown.beats)

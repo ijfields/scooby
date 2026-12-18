@@ -31,10 +31,10 @@ class Settings(BaseSettings):
     ANTHROPIC_API_KEY: str = ""
     STABILITY_API_KEY: str = ""
     ELEVENLABS_API_KEY: str = ""
-    GOOGLE_API_KEY: str = ""       # Nanobanana 2 / Gemini image generation
-    WAVESPEED_API_KEY: str = ""    # Kling 3.0 image-to-video via WaveSpeed
-    TOPVIEW_API_KEY: str = ""      # TopView (image gen + video gen aggregator)
-    TOPVIEW_UID: str = ""          # TopView account user ID (header alongside the API key)
+    GOOGLE_API_KEY: str = ""  # Nanobanana 2 / Gemini image generation
+    WAVESPEED_API_KEY: str = ""  # Kling 3.0 image-to-video via WaveSpeed
+    TOPVIEW_API_KEY: str = ""  # TopView (image gen + video gen aggregator)
+    TOPVIEW_UID: str = ""  # TopView account user ID (header alongside the API key)
 
     # Generation providers (pluggable — swap models via config)
     # IMAGE_PROVIDER options: stability | nanobanana2 | topview_nano_banana_2
@@ -63,7 +63,9 @@ class Settings(BaseSettings):
 
     # Clerk
     CLERK_ISSUER_URL: str = ""
-    CLERK_SECRET_KEY: str = ""  # used to fetch user details (email/name/avatar) from Clerk Backend API
+    CLERK_SECRET_KEY: str = (
+        ""  # used to fetch user details (email/name/avatar) from Clerk Backend API
+    )
 
     # Video rendering
     FFMPEG_PATH: str = "ffmpeg"
