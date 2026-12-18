@@ -64,7 +64,7 @@ def animate_image(
 
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {settings.WAVESPEED_API_KEY}",
+        "Authorization": f"Bearer {settings.WAVESPEED_API_KEY.strip()}",
     }
 
     # Step 1: Submit the animation task
