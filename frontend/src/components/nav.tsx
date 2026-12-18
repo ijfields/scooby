@@ -15,7 +15,10 @@ export function Nav() {
         </Link>
         <div className="flex items-center gap-3">
           {!isSignedIn && (
-            <SignInButton>
+            <SignInButton
+              forceRedirectUrl="/stories"
+              signUpForceRedirectUrl="/stories"
+            >
               <Button size="sm">Sign In</Button>
             </SignInButton>
           )}

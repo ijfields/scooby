@@ -16,11 +16,12 @@ interface Story {
 }
 
 export default function StoriesPage() {
-  const { getToken } = useAuth();
+  const { getToken, isLoaded, isSignedIn } = useAuth();
   const [stories, setStories] = useState<Story[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
     async function load() {
       try {
         const token = await getToken();
@@ -36,7 +37,7 @@ export default function StoriesPage() {
       }
     }
     load();
-  }, [getToken]);
+  }, [getToken, isLoaded, isSignedIn]);
 
   if (loading) {
     return (
