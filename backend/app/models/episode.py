@@ -45,11 +45,11 @@ class Episode(Base, TimestampMixin):
         String(20), nullable=False, server_default="standard"
     )  # standard | enhanced | movie_lite | movie | movie_pro
 
-    story: Mapped["Story"] = relationship(back_populates="episodes")
-    scenes: Mapped[list["Scene"]] = relationship(
+    story: Mapped[Story] = relationship(back_populates="episodes")
+    scenes: Mapped[list[Scene]] = relationship(
         back_populates="episode", cascade="all, delete-orphan"
     )
-    generation_jobs: Mapped[list["GenerationJob"]] = relationship(
+    generation_jobs: Mapped[list[GenerationJob]] = relationship(
         back_populates="episode", cascade="all, delete-orphan"
     )
 

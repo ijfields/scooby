@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session as SyncSession
@@ -60,7 +60,9 @@ def generate_images_task(self, episode_id: str) -> dict:
         for i, scene in enumerate(scenes):
             logger.info(
                 "Generating image %d/%d for episode %s (anchor: %s)",
-                i + 1, len(scenes), episode_id,
+                i + 1,
+                len(scenes),
+                episode_id,
                 "yes" if anchor_frame else "no",
             )
             try:
@@ -124,13 +126,11 @@ def regenerate_scene_image_task(self, scene_id: str, job_id: str) -> dict:
 
     session = _get_sync_session()
     try:
-        job = session.execute(
-            select(GenerationJob).where(GenerationJob.id == job_id)
-        ).scalar_one()
+        job = session.execute(select(GenerationJob).where(GenerationJob.id == job_id)).scalar_one()
         job.status = "running"
         job.stage = "Generating image"
         job.progress = 10
-        job.started_at = datetime.now(timezone.utc)
+        job.started_at = datetime.now(UTC)
         session.commit()
 
         scene = session.execute(select(Scene).where(Scene.id == scene_id)).scalar_one()
@@ -150,10 +150,7 @@ def regenerate_scene_image_task(self, scene_id: str, job_id: str) -> dict:
         # character/style consistency — unless this *is* the first scene.
         anchor_frame: bytes | None = None
         first_scene = session.execute(
-            select(Scene)
-            .where(Scene.episode_id == episode.id)
-            .order_by(Scene.scene_order)
-            .limit(1)
+            select(Scene).where(Scene.episode_id == episode.id).order_by(Scene.scene_order).limit(1)
         ).scalar_one_or_none()
         if first_scene and first_scene.id != scene.id:
             anchor_asset = session.execute(
@@ -214,7 +211,7 @@ def regenerate_scene_image_task(self, scene_id: str, job_id: str) -> dict:
         job.status = "completed"
         job.progress = 100
         job.stage = "Image ready"
-        job.completed_at = datetime.now(timezone.utc)
+        job.completed_at = datetime.now(UTC)
         session.commit()
         return {"scene_id": scene_id, "provider": used_provider}
 
@@ -227,7 +224,7 @@ def regenerate_scene_image_task(self, scene_id: str, job_id: str) -> dict:
         if failed:
             failed.status = "failed"
             failed.error_message = friendly_error(e)
-            failed.completed_at = datetime.now(timezone.utc)
+            failed.completed_at = datetime.now(UTC)
             session.commit()
         raise
 
@@ -248,25 +245,28 @@ def generate_animations_task(self, episode_id: str) -> dict:
 
     session = _get_sync_session()
     try:
-        episode = session.execute(
-            select(Episode).where(Episode.id == episode_id)
-        ).scalar_one()
+        episode = session.execute(select(Episode).where(Episode.id == episode_id)).scalar_one()
         tier = getattr(episode, "generation_tier", None) or "standard"
 
         provider = resolve_animation_provider(tier)
         if provider is None:
             logger.info(
                 "No animation for episode %s (tier=%s) — storyboard mode",
-                episode_id, tier,
+                episode_id,
+                tier,
             )
             return {
-                "episode_id": episode_id, "animations_generated": 0,
-                "skipped": True, "tier": tier,
+                "episode_id": episode_id,
+                "animations_generated": 0,
+                "skipped": True,
+                "tier": tier,
             }
 
         logger.info(
             "Animating episode %s with provider %s (tier=%s)",
-            episode_id, provider.name, tier,
+            episode_id,
+            provider.name,
+            tier,
         )
 
         scenes = list(
@@ -304,7 +304,9 @@ def generate_animations_task(self, episode_id: str) -> dict:
                 logger.error(
                     "BACKEND_PUBLIC_URL is unset or local (%r) — Kling cannot fetch "
                     "scene images; skipping animation for episode %s. Set it to the "
-                    "deployed backend URL.", backend_base or None, episode_id,
+                    "deployed backend URL.",
+                    backend_base or None,
+                    episode_id,
                 )
                 break
             image_url = f"{backend_base}/api/v1/assets/{image_asset.id}/file"
@@ -324,7 +326,10 @@ def generate_animations_task(self, episode_id: str) -> dict:
 
             logger.info(
                 "Animating scene %d/%d for episode %s (provider: %s)",
-                i + 1, len(scenes), episode_id, provider.name,
+                i + 1,
+                len(scenes),
+                episode_id,
+                provider.name,
             )
             try:
                 video_bytes = provider.animate(
@@ -433,10 +438,16 @@ def generate_voiceovers_task(self, episode_id: str) -> dict:
         if skipped > 0:
             logger.warning(
                 "Episode %s: %d voiceovers generated, %d skipped due to errors",
-                episode_id, generated, skipped,
+                episode_id,
+                generated,
+                skipped,
             )
 
-        return {"episode_id": episode_id, "voiceovers_generated": generated, "voiceovers_skipped": skipped}
+        return {
+            "episode_id": episode_id,
+            "voiceovers_generated": generated,
+            "voiceovers_skipped": skipped,
+        }
 
     finally:
         session.close()
@@ -502,7 +513,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
             job_type="full_pipeline",
             status="running",
             celery_task_id=self.request.id,
-            started_at=datetime.now(timezone.utc),
+            started_at=datetime.now(UTC),
             stage="Starting pipeline",
         )
         session.add(job)
@@ -523,7 +534,9 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
             if anim_result.get("skipped"):
                 logger.info("Animation skipped (Storyboard mode) for episode %s", episode_id)
         except Exception as e:
-            logger.warning("Animation generation failed for episode %s, continuing: %s", episode_id, e)
+            logger.warning(
+                "Animation generation failed for episode %s, continuing: %s", episode_id, e
+            )
 
         # Step 3: Generate voiceovers (non-fatal — continues if TTS fails)
         job.stage = "Generating voiceovers"
@@ -533,7 +546,9 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
             vo_result = generate_voiceovers_task(episode_id)
             vo_skipped = vo_result.get("voiceovers_skipped", 0)
         except Exception as e:
-            logger.warning("Voiceover generation failed for episode %s, continuing: %s", episode_id, e)
+            logger.warning(
+                "Voiceover generation failed for episode %s, continuing: %s", episode_id, e
+            )
             vo_skipped = -1  # all failed
 
         # Step 4: Compose and render (non-fatal — slideshow preview still works without final MP4)
@@ -559,11 +574,13 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
         job.status = "completed"
         job.progress = 100
         job.stage = "Video ready"
-        job.completed_at = datetime.now(timezone.utc)
+        job.completed_at = datetime.now(UTC)
 
         warnings = []
         if vo_skipped != 0:
-            warnings.append("Some or all voiceovers could not be generated (check ElevenLabs API key)")
+            warnings.append(
+                "Some or all voiceovers could not be generated (check ElevenLabs API key)"
+            )
         if job.metadata_ is None:
             job.metadata_ = {}
         if warnings:
@@ -588,7 +605,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
 
             job_result.status = "failed"
             job_result.error_message = friendly_error(e)
-            job_result.completed_at = datetime.now(timezone.utc)
+            job_result.completed_at = datetime.now(UTC)
 
         ep = session.execute(select(Episode).where(Episode.id == episode_id)).scalar_one_or_none()
         if ep:

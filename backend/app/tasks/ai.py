@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -45,7 +45,7 @@ def generate_scene_breakdown_task(self, episode_id: str, story_text: str) -> dic
 
         if job:
             job.status = "running"
-            job.started_at = datetime.now(timezone.utc)
+            job.started_at = datetime.now(UTC)
             job.celery_task_id = self.request.id
             session.commit()
 
@@ -74,7 +74,7 @@ def generate_scene_breakdown_task(self, episode_id: str, story_text: str) -> dic
             job.status = "completed"
             job.progress = 100
             job.stage = "Scene breakdown complete"
-            job.completed_at = datetime.now(timezone.utc)
+            job.completed_at = datetime.now(UTC)
 
         session.commit()
 
@@ -90,7 +90,7 @@ def generate_scene_breakdown_task(self, episode_id: str, story_text: str) -> dic
         if job:
             job.status = "failed"
             job.error_message = str(e)
-            job.completed_at = datetime.now(timezone.utc)
+            job.completed_at = datetime.now(UTC)
             session.commit()
         raise self.retry(exc=e, countdown=5)
 
@@ -101,7 +101,7 @@ def generate_scene_breakdown_task(self, episode_id: str, story_text: str) -> dic
 
             job.status = "failed"
             job.error_message = friendly_error(e)
-            job.completed_at = datetime.now(timezone.utc)
+            job.completed_at = datetime.now(UTC)
             session.commit()
         raise
 

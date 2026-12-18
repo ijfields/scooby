@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -69,7 +69,7 @@ def fetch_and_plan_task(
             "video_id": result.video_id,
             "duration_sec": result.duration_sec,
             "relationship": relationship,
-            "fair_use_acknowledged_at": datetime.now(timezone.utc).isoformat(),
+            "fair_use_acknowledged_at": datetime.now(UTC).isoformat(),
         }
         session.commit()
 
@@ -203,11 +203,13 @@ def approve_series_task(
                 ep_plan["key_content"],
             )
 
-            created_episodes.append({
-                "episode_id": str(episode.id),
-                "episode_number": ep_plan["episode_number"],
-                "title": ep_plan["title"],
-            })
+            created_episodes.append(
+                {
+                    "episode_id": str(episode.id),
+                    "episode_number": ep_plan["episode_number"],
+                    "title": ep_plan["title"],
+                }
+            )
 
         logger.info(
             "Series approved: %d episodes created for story %s",
@@ -220,7 +222,7 @@ def approve_series_task(
             "episodes": created_episodes,
         }
 
-    except Exception as e:
+    except Exception:
         logger.exception("Error approving series")
         raise
 

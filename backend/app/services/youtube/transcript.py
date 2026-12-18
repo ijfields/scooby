@@ -94,10 +94,14 @@ def fetch_metadata(video_id: str) -> dict:
         result = subprocess.run(
             [
                 "yt-dlp",
-                "--print", "%(channel)s",
-                "--print", "%(title)s",
-                "--print", "%(duration)s",
-                "--print", "%(upload_date)s",
+                "--print",
+                "%(channel)s",
+                "--print",
+                "%(title)s",
+                "--print",
+                "%(duration)s",
+                "--print",
+                "%(upload_date)s",
                 "--no-download",
                 f"https://www.youtube.com/watch?v={video_id}",
             ],

@@ -44,7 +44,7 @@ class VideoAsset(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
-    scene: Mapped["Scene"] = relationship(back_populates="video_assets")
+    scene: Mapped[Scene] = relationship(back_populates="video_assets")
 
     __table_args__ = (
         Index("idx_video_assets_scene_id", "scene_id"),

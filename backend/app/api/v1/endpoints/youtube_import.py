@@ -78,9 +78,7 @@ async def get_series_plan(
 
     Returns the plan if ready, or current status if still processing.
     """
-    result = await db.execute(
-        select(Story).where(Story.id == story_id, Story.user_id == user.id)
-    )
+    result = await db.execute(select(Story).where(Story.id == story_id, Story.user_id == user.id))
     story = result.scalar_one_or_none()
 
     if not story:
@@ -115,9 +113,7 @@ async def approve_series(
     Optionally pass episode edits (title/angle overrides, removals).
     Creates Episode rows and dispatches scene breakdown tasks.
     """
-    result = await db.execute(
-        select(Story).where(Story.id == story_id, Story.user_id == user.id)
-    )
+    result = await db.execute(select(Story).where(Story.id == story_id, Story.user_id == user.id))
     story = result.scalar_one_or_none()
 
     if not story:

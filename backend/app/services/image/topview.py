@@ -67,8 +67,7 @@ def _resolution(height: int) -> str:
 def _headers() -> dict[str, str]:
     if not settings.TOPVIEW_API_KEY or not settings.TOPVIEW_UID:
         raise RuntimeError(
-            "TOPVIEW_API_KEY and TOPVIEW_UID must be set to use the topview "
-            "image provider"
+            "TOPVIEW_API_KEY and TOPVIEW_UID must be set to use the topview image provider"
         )
     return {
         "Authorization": f"Bearer {settings.TOPVIEW_API_KEY}",
@@ -77,8 +76,7 @@ def _headers() -> dict[str, str]:
     }
 
 
-def _submit(model_display_name: str, prompt: str, aspect_ratio: str,
-            resolution: str | None) -> str:
+def _submit(model_display_name: str, prompt: str, aspect_ratio: str, resolution: str | None) -> str:
     body: dict = {
         "model": model_display_name,
         "prompt": prompt,
@@ -89,7 +87,10 @@ def _submit(model_display_name: str, prompt: str, aspect_ratio: str,
         body["resolution"] = resolution
 
     resp = requests.post(
-        f"{BASE_URL}{SUBMIT_PATH}", json=body, headers=_headers(), timeout=30,
+        f"{BASE_URL}{SUBMIT_PATH}",
+        json=body,
+        headers=_headers(),
+        timeout=30,
     )
     resp.raise_for_status()
     data = resp.json()
@@ -159,13 +160,18 @@ def generate_image_topview(
 
     logger.info(
         "Submitting TopView text2image: model=%s aspect=%s res=%s prompt=%.80s",
-        model_display_name, aspect, resolution, full_prompt,
+        model_display_name,
+        aspect,
+        resolution,
+        full_prompt,
     )
     task_id = _submit(model_display_name, full_prompt, aspect, resolution)
     logger.info("TopView taskId=%s, polling...", task_id)
     img = _poll(task_id)
     logger.info(
         "TopView image ready: %sx%s credits=%s",
-        img.get("width"), img.get("height"), img.get("costCredit"),
+        img.get("width"),
+        img.get("height"),
+        img.get("costCredit"),
     )
     return _download(img["filePath"])

@@ -90,9 +90,7 @@ async def create_share_link(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Episode not found")
 
     # Reuse existing token if one exists
-    existing = await db.execute(
-        select(ShareToken).where(ShareToken.episode_id == episode_id)
-    )
+    existing = await db.execute(select(ShareToken).where(ShareToken.episode_id == episode_id))
     share_token = existing.scalar_one_or_none()
 
     if share_token is None:
@@ -120,31 +118,27 @@ async def get_shared_preview(
     db: AsyncSession = Depends(get_db),
 ) -> SharedPreviewResponse:
     """Get preview data for a shared episode. No authentication required."""
-    result = await db.execute(
-        select(ShareToken).where(ShareToken.token == token)
-    )
+    result = await db.execute(select(ShareToken).where(ShareToken.token == token))
     share_token = result.scalar_one_or_none()
 
     if share_token is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Share link not found")
 
     # Check expiry
-    if share_token.expires_at and share_token.expires_at < datetime.now(share_token.expires_at.tzinfo):
+    if share_token.expires_at and share_token.expires_at < datetime.now(
+        share_token.expires_at.tzinfo
+    ):
         raise HTTPException(status_code=status.HTTP_410_GONE, detail="Share link has expired")
 
     # Load episode
-    ep_result = await db.execute(
-        select(Episode).where(Episode.id == share_token.episode_id)
-    )
+    ep_result = await db.execute(select(Episode).where(Episode.id == share_token.episode_id))
     episode = ep_result.scalar_one_or_none()
     if episode is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Episode not found")
 
     # Load scenes with assets
     scenes_result = await db.execute(
-        select(Scene)
-        .where(Scene.episode_id == episode.id)
-        .order_by(Scene.scene_order)
+        select(Scene).where(Scene.episode_id == episode.id).order_by(Scene.scene_order)
     )
     scenes = list(scenes_result.scalars().all())
 
@@ -189,9 +183,7 @@ async def get_shared_preview(
 
     # Check if this episode comes from a YouTube source
     attribution = None
-    story_result = await db.execute(
-        select(Story).where(Story.id == episode.story_id)
-    )
+    story_result = await db.execute(select(Story).where(Story.id == episode.story_id))
     story = story_result.scalar_one_or_none()
     if story and story.source_type == "youtube" and story.source_meta:
         attribution = AttributionInfo(
@@ -213,19 +205,22 @@ async def get_shared_preview(
 @router.get("/shared/{token}/video")
 async def get_shared_video(
     token: str,
-    inline: bool = Query(default=True, description="Content-Disposition: inline (default) for in-browser <video>, attachment to force download"),
+    inline: bool = Query(
+        default=True,
+        description="Content-Disposition: inline (default) for in-browser <video>, attachment to force download",
+    ),
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
     """Stream the final rendered MP4 for a shared episode. No authentication —
     the share token is the credential. Mirrors /episodes/{id}/download/video
     but accepts a share token instead of a Clerk JWT."""
-    result = await db.execute(
-        select(ShareToken).where(ShareToken.token == token)
-    )
+    result = await db.execute(select(ShareToken).where(ShareToken.token == token))
     share_token = result.scalar_one_or_none()
     if share_token is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Share link not found")
-    if share_token.expires_at and share_token.expires_at < datetime.now(share_token.expires_at.tzinfo):
+    if share_token.expires_at and share_token.expires_at < datetime.now(
+        share_token.expires_at.tzinfo
+    ):
         raise HTTPException(status_code=status.HTTP_410_GONE, detail="Share link has expired")
 
     ep_result = await db.execute(

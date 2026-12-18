@@ -6,17 +6,18 @@ Create Date: 2026-03-26 05:17:58.044477
 
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
+from alembic import op
+
 # revision identifiers, used by Alembic.
 revision: str = "7a6b1e776e8f"
-down_revision: Union[str, Sequence[str], None] = None
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = None
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -42,12 +43,8 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("name"),
     )
-    op.create_index(
-        "idx_style_presets_active", "style_presets", ["is_active"], unique=False
-    )
-    op.create_index(
-        "idx_style_presets_category", "style_presets", ["category"], unique=False
-    )
+    op.create_index("idx_style_presets_active", "style_presets", ["is_active"], unique=False)
+    op.create_index("idx_style_presets_category", "style_presets", ["category"], unique=False)
     op.create_table(
         "users",
         sa.Column("id", sa.Uuid(), nullable=False),
@@ -81,9 +78,7 @@ def upgrade() -> None:
         sa.Column("title", sa.String(length=200), nullable=False),
         sa.Column("raw_text", sa.Text(), nullable=False),
         sa.Column("word_count", sa.Integer(), server_default="0", nullable=False),
-        sa.Column(
-            "status", sa.String(length=20), server_default="draft", nullable=False
-        ),
+        sa.Column("status", sa.String(length=20), server_default="draft", nullable=False),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -106,22 +101,14 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("story_id", sa.Uuid(), nullable=False),
         sa.Column("title", sa.String(length=200), nullable=True),
-        sa.Column(
-            "target_duration_sec", sa.Integer(), server_default="90", nullable=False
-        ),
+        sa.Column("target_duration_sec", sa.Integer(), server_default="90", nullable=False),
         sa.Column("visual_style_id", sa.Uuid(), nullable=True),
         sa.Column("voice_style_id", sa.Uuid(), nullable=True),
         sa.Column("music_style_id", sa.Uuid(), nullable=True),
-        sa.Column(
-            "status", sa.String(length=20), server_default="draft", nullable=False
-        ),
-        sa.Column(
-            "composition_json", postgresql.JSONB(astext_type=sa.Text()), nullable=True
-        ),
+        sa.Column("status", sa.String(length=20), server_default="draft", nullable=False),
+        sa.Column("composition_json", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
         sa.Column("final_video_url", sa.Text(), nullable=True),
-        sa.Column(
-            "final_video_duration_sec", sa.Numeric(precision=6, scale=2), nullable=True
-        ),
+        sa.Column("final_video_duration_sec", sa.Numeric(precision=6, scale=2), nullable=True),
         sa.Column("script_pdf_url", sa.Text(), nullable=True),
         sa.Column(
             "created_at",
@@ -158,9 +145,7 @@ def upgrade() -> None:
         sa.Column("episode_id", sa.Uuid(), nullable=False),
         sa.Column("job_type", sa.String(length=30), nullable=False),
         sa.Column("celery_task_id", sa.String(length=255), nullable=True),
-        sa.Column(
-            "status", sa.String(length=20), server_default="pending", nullable=False
-        ),
+        sa.Column("status", sa.String(length=20), server_default="pending", nullable=False),
         sa.Column(
             "progress",
             sa.Numeric(precision=5, scale=2),
@@ -181,12 +166,8 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(["episode_id"], ["episodes.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index(
-        "idx_gen_jobs_celery", "generation_jobs", ["celery_task_id"], unique=False
-    )
-    op.create_index(
-        "idx_gen_jobs_episode_id", "generation_jobs", ["episode_id"], unique=False
-    )
+    op.create_index("idx_gen_jobs_celery", "generation_jobs", ["celery_task_id"], unique=False)
+    op.create_index("idx_gen_jobs_episode_id", "generation_jobs", ["episode_id"], unique=False)
     op.create_index("idx_gen_jobs_status", "generation_jobs", ["status"], unique=False)
     op.create_table(
         "scenes",
@@ -218,9 +199,7 @@ def upgrade() -> None:
         sa.UniqueConstraint("episode_id", "scene_order"),
     )
     op.create_index("idx_scenes_episode_id", "scenes", ["episode_id"], unique=False)
-    op.create_index(
-        "idx_scenes_order", "scenes", ["episode_id", "scene_order"], unique=False
-    )
+    op.create_index("idx_scenes_order", "scenes", ["episode_id", "scene_order"], unique=False)
     op.create_table(
         "video_assets",
         sa.Column("id", sa.Uuid(), nullable=False),
@@ -247,12 +226,8 @@ def upgrade() -> None:
         ["scene_id", "is_active"],
         unique=False,
     )
-    op.create_index(
-        "idx_video_assets_scene_id", "video_assets", ["scene_id"], unique=False
-    )
-    op.create_index(
-        "idx_video_assets_type", "video_assets", ["asset_type"], unique=False
-    )
+    op.create_index("idx_video_assets_scene_id", "video_assets", ["scene_id"], unique=False)
+    op.create_index("idx_video_assets_type", "video_assets", ["asset_type"], unique=False)
     # ### end Alembic commands ###
 
 

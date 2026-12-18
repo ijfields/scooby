@@ -22,9 +22,7 @@ class User(Base, TimestampMixin):
     avatar_url: Mapped[str | None] = mapped_column(Text)
     plan: Mapped[str] = mapped_column(String(20), nullable=False, server_default="free")
 
-    stories: Mapped[list["Story"]] = relationship(
-        back_populates="user", cascade="all, delete-orphan"
-    )
+    stories: Mapped[list[Story]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
     __table_args__ = (
         Index("idx_users_clerk_id", "clerk_id"),

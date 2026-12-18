@@ -23,7 +23,10 @@ router = APIRouter()
 @router.get("/episodes/{episode_id}/download/video")
 async def download_video(
     episode_id: str,
-    inline: bool = Query(default=False, description="If true, serve with Content-Disposition: inline for in-browser playback"),
+    inline: bool = Query(
+        default=False,
+        description="If true, serve with Content-Disposition: inline for in-browser playback",
+    ),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:

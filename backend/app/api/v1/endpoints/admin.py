@@ -78,9 +78,7 @@ async def providers_overview(
 
     image_providers = [_provider_row(k) for k in IMAGE_PROVIDERS]
     animation_providers = [
-        _provider_row(k)
-        for k, v in PROVIDER_CATALOG.items()
-        if v.get("kind") == "animation"
+        _provider_row(k) for k, v in PROVIDER_CATALOG.items() if v.get("kind") == "animation"
     ]
 
     return {

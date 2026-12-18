@@ -34,38 +34,45 @@ VENDORS = {
 PROVIDER_CATALOG: dict[str, dict] = {
     # ── image ──
     "stability": {
-        "vendor": "stability", "kind": "image",
+        "vendor": "stability",
+        "kind": "image",
         "cost_model": "Pay per image (no subscription)",
         "approx_price": "~$0.03–0.06 / image",
     },
     "nanobanana2": {
-        "vendor": "google", "kind": "image",
+        "vendor": "google",
+        "kind": "image",
         "cost_model": "Prepay per image (no subscription)",
         "approx_price": "~$0.03–0.07 / image",
     },
     "topview_nano_banana_2": {
-        "vendor": "topview", "kind": "image",
+        "vendor": "topview",
+        "kind": "image",
         "cost_model": "Subscription (Pro) + credits per image",
         "approx_price": "~0.40 credits / image @1K",
     },
     "topview_nano_banana_pro": {
-        "vendor": "topview", "kind": "image",
+        "vendor": "topview",
+        "kind": "image",
         "cost_model": "Subscription (Pro) + credits per image",
         "approx_price": "~0.80 credits / image @1K",
     },
     "topview_imagen_4": {
-        "vendor": "topview", "kind": "image",
+        "vendor": "topview",
+        "kind": "image",
         "cost_model": "Subscription (Pro) + credits per image",
         "approx_price": "~0.50 credits / image",
     },
     # ── animation ──
     "kling_std": {
-        "vendor": "wavespeed", "kind": "animation",
+        "vendor": "wavespeed",
+        "kind": "animation",
         "cost_model": "Pay per clip (no subscription)",
         "approx_price": "~$0.35–0.50 / 5s clip",
     },
     "kling_pro": {
-        "vendor": "wavespeed", "kind": "animation",
+        "vendor": "wavespeed",
+        "kind": "animation",
         "cost_model": "Pay per clip (no subscription)",
         "approx_price": "~$1.20 / 5s clip",
     },
@@ -140,9 +147,7 @@ def get_vendor_balances() -> dict[str, dict]:
     out: dict[str, dict] = {}
     for vendor, fetch in _VENDOR_BALANCE_FETCHERS.items():
         if fetch is None:
-            out[vendor] = _balance(
-                False, error="No balance API — manage in Google Cloud Console"
-            )
+            out[vendor] = _balance(False, error="No balance API — manage in Google Cloud Console")
         else:
             out[vendor] = fetch()
     return out

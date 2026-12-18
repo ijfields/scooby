@@ -21,16 +21,15 @@ def _is_known(model_id: str) -> bool:
     (e.g. ``claude-haiku-4-5-20251001`` matches ``claude-haiku-4-5``), so only
     genuinely new families (``claude-sonnet-5``) surface as new."""
     return any(
-        model_id == known or model_id.startswith(known + "-")
-        for known in KNOWN_CLAUDE_MODELS
+        model_id == known or model_id.startswith(known + "-") for known in KNOWN_CLAUDE_MODELS
     )
 
 
 class ModelCheckResult(TypedDict):
-    ok: bool | None            # all required models present; None if check couldn't run
+    ok: bool | None  # all required models present; None if check couldn't run
     required: list[str]
-    missing: list[str]         # required models NOT available — the danger
-    new_models: list[str]      # available but not yet catalogued — test candidates
+    missing: list[str]  # required models NOT available — the danger
+    new_models: list[str]  # available but not yet catalogued — test candidates
     available_count: int
     error: str | None
 
@@ -78,15 +77,18 @@ def log_model_check(result: ModelCheckResult, *, context: str) -> None:
         logger.error(
             "[%s] REQUIRED Claude model(s) MISSING — the pipeline will 404: %s. "
             "Update app/core/models.py and redeploy.",
-            context, result["missing"],
+            context,
+            result["missing"],
         )
     else:
         logger.info(
             "[%s] Claude model check OK (%d models available).",
-            context, result["available_count"],
+            context,
+            result["available_count"],
         )
     if result["new_models"]:
         logger.info(
             "[%s] New Claude model(s) available — evaluate before promoting: %s",
-            context, result["new_models"],
+            context,
+            result["new_models"],
         )

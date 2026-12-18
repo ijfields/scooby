@@ -11,7 +11,6 @@ import os
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -63,9 +62,7 @@ def _run_ffmpeg(args: list[str], timeout: int = 120) -> None:
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if result.returncode != 0:
         logger.error("ffmpeg stderr: %s", result.stderr[-2000:])
-        raise VideoRenderError(
-            f"ffmpeg failed (exit {result.returncode}): {result.stderr[-500:]}"
-        )
+        raise VideoRenderError(f"ffmpeg failed (exit {result.returncode}): {result.stderr[-500:]}")
 
 
 def _run_ffprobe(filepath: str) -> float:
@@ -73,9 +70,12 @@ def _run_ffprobe(filepath: str) -> float:
     result = subprocess.run(
         [
             settings.FFPROBE_PATH,
-            "-v", "quiet",
-            "-show_entries", "format=duration",
-            "-of", "csv=p=0",
+            "-v",
+            "quiet",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "csv=p=0",
             filepath,
         ],
         capture_output=True,
@@ -88,9 +88,7 @@ def _run_ffprobe(filepath: str) -> float:
         return 0.0
 
 
-def _prepare_assets(
-    session: Session, composition: dict, tmp_dir: str
-) -> dict[str, str]:
+def _prepare_assets(session: Session, composition: dict, tmp_dir: str) -> dict[str, str]:
     """Extract asset blobs from DB to temp files.
 
     Returns mapping of asset_id -> filepath.
@@ -111,9 +109,7 @@ def _prepare_assets(
                 asset_ids.add(aid)
 
     for aid in asset_ids:
-        asset = session.execute(
-            select(VideoAsset).where(VideoAsset.id == aid)
-        ).scalar_one_or_none()
+        asset = session.execute(select(VideoAsset).where(VideoAsset.id == aid)).scalar_one_or_none()
         if not asset or not asset.file_data:
             logger.warning("Asset %s not found or has no data", aid)
             continue
@@ -159,37 +155,55 @@ def _render_scene_clip(
         _render_ken_burns_clip(asset_paths[image_id], clip_path, duration, kb)
     else:
         # No visual asset — generate black frame
-        _run_ffmpeg([
-            "-f", "lavfi", "-i", f"color=black:s={OUTPUT_WIDTH}x{OUTPUT_HEIGHT}:r={FPS}",
-            "-t", str(duration),
-            "-c:v", "libx264", "-preset", "ultrafast",
-            clip_path,
-        ])
+        _run_ffmpeg(
+            [
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=black:s={OUTPUT_WIDTH}x{OUTPUT_HEIGHT}:r={FPS}",
+                "-t",
+                str(duration),
+                "-c:v",
+                "libx264",
+                "-preset",
+                "ultrafast",
+                clip_path,
+            ]
+        )
 
     return clip_path, duration
 
 
 def _render_animated_clip(anim_path: str, output: str, duration: float) -> None:
     """Scale/pad a Kling animation clip to 1080x1920 and extend if needed."""
-    _run_ffmpeg([
-        "-i", anim_path,
-        "-vf", (
-            f"scale={OUTPUT_WIDTH}:{OUTPUT_HEIGHT}:"
-            f"force_original_aspect_ratio=decrease,"
-            f"pad={OUTPUT_WIDTH}:{OUTPUT_HEIGHT}:(ow-iw)/2:(oh-ih)/2:black,"
-            f"fps={FPS},format=yuv420p,"
-            f"tpad=stop=-1:stop_mode=clone"
-        ),
-        "-t", str(duration),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-        "-an",
-        output,
-    ], timeout=60)
+    _run_ffmpeg(
+        [
+            "-i",
+            anim_path,
+            "-vf",
+            (
+                f"scale={OUTPUT_WIDTH}:{OUTPUT_HEIGHT}:"
+                f"force_original_aspect_ratio=decrease,"
+                f"pad={OUTPUT_WIDTH}:{OUTPUT_HEIGHT}:(ow-iw)/2:(oh-ih)/2:black,"
+                f"fps={FPS},format=yuv420p,"
+                f"tpad=stop=-1:stop_mode=clone"
+            ),
+            "-t",
+            str(duration),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
+            "-an",
+            output,
+        ],
+        timeout=60,
+    )
 
 
-def _render_ken_burns_clip(
-    image_path: str, output: str, duration: float, kb_params: dict
-) -> None:
+def _render_ken_burns_clip(image_path: str, output: str, duration: float, kb_params: dict) -> None:
     """Apply Ken Burns zoom/pan to a static image.
 
     Uses half-resolution zoompan then upscales to avoid ffmpeg memory issues
@@ -212,27 +226,38 @@ def _render_ken_burns_clip(
     pan_x = end_x / 2
     pan_y = end_y / 2
 
-    _run_ffmpeg([
-        "-loop", "1", "-i", image_path,
-        "-vf", (
-            f"scale={half_w}:{half_h}:force_original_aspect_ratio=increase,"
-            f"crop={half_w}:{half_h},"
-            f"zoompan=z='min(zoom+{zoom_inc:.6f},{end_scale})':"
-            f"x='(iw-iw/zoom)/2+{pan_x}*on/{total_frames}':"
-            f"y='(ih-ih/zoom)/2+{pan_y}*on/{total_frames}':"
-            f"d={total_frames}:s={half_w}x{half_h}:fps={FPS},"
-            f"scale={OUTPUT_WIDTH}:{OUTPUT_HEIGHT},"
-            f"format=yuv420p"
-        ),
-        "-t", str(duration),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-        output,
-    ], timeout=120)
+    _run_ffmpeg(
+        [
+            "-loop",
+            "1",
+            "-i",
+            image_path,
+            "-vf",
+            (
+                f"scale={half_w}:{half_h}:force_original_aspect_ratio=increase,"
+                f"crop={half_w}:{half_h},"
+                f"zoompan=z='min(zoom+{zoom_inc:.6f},{end_scale})':"
+                f"x='(iw-iw/zoom)/2+{pan_x}*on/{total_frames}':"
+                f"y='(ih-ih/zoom)/2+{pan_y}*on/{total_frames}':"
+                f"d={total_frames}:s={half_w}x{half_h}:fps={FPS},"
+                f"scale={OUTPUT_WIDTH}:{OUTPUT_HEIGHT},"
+                f"format=yuv420p"
+            ),
+            "-t",
+            str(duration),
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
+            output,
+        ],
+        timeout=120,
+    )
 
 
-def _concat_with_transitions(
-    scene_clips: list[tuple[str, float]], tmp_dir: str
-) -> str:
+def _concat_with_transitions(scene_clips: list[tuple[str, float]], tmp_dir: str) -> str:
     """Concatenate scene clips with crossfade transitions."""
     if len(scene_clips) == 1:
         return scene_clips[0][0]
@@ -264,10 +289,18 @@ def _concat_with_transitions(
             offset += scene_clips[i][1] - CROSSFADE_SEC
 
     _run_ffmpeg(
-        inputs + [
-            "-filter_complex", ";".join(filter_parts),
-            "-map", "[vout]",
-            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+        inputs
+        + [
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "[vout]",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
             output,
         ],
         timeout=180,
@@ -275,21 +308,32 @@ def _concat_with_transitions(
     return output
 
 
-def _concat_simple(
-    scene_clips: list[tuple[str, float]], tmp_dir: str
-) -> str:
+def _concat_simple(scene_clips: list[tuple[str, float]], tmp_dir: str) -> str:
     """Simple concat for 5+ scenes using concat demuxer (no crossfade)."""
     concat_list = os.path.join(tmp_dir, "concat.txt")
     with open(concat_list, "w") as f:
-        for path, _ in scene_clips:
-            f.write(f"file '{path}'\n")
+        f.writelines(f"file '{path}'\n" for path, _ in scene_clips)
 
     output = os.path.join(tmp_dir, "concat.mp4")
-    _run_ffmpeg([
-        "-f", "concat", "-safe", "0", "-i", concat_list,
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-        "-an", output,
-    ], timeout=180)
+    _run_ffmpeg(
+        [
+            "-f",
+            "concat",
+            "-safe",
+            "0",
+            "-i",
+            concat_list,
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
+            "-an",
+            output,
+        ],
+        timeout=180,
+    )
     return output
 
 
@@ -337,12 +381,20 @@ def _add_audio(
     filter_parts.append(f"{mix_str}amix=inputs={len(vo_inputs)}:normalize=0[aout]")
 
     _run_ffmpeg(
-        inputs + [
-            "-filter_complex", ";".join(filter_parts),
-            "-map", "0:v",
-            "-map", "[aout]",
-            "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "192k",
+        inputs
+        + [
+            "-filter_complex",
+            ";".join(filter_parts),
+            "-map",
+            "0:v",
+            "-map",
+            "[aout]",
+            "-c:v",
+            "copy",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
             "-shortest",
             output,
         ],
@@ -413,7 +465,7 @@ def _burn_captions(
             n = len(lines)
             for i, line in enumerate(lines):
                 # i-th line offset from the block center, in line-heights
-                offset_from_center = (i - (n - 1) / 2)
+                offset_from_center = i - (n - 1) / 2
                 drawtext_filters.append(
                     f"drawtext=text='{line}':"
                     f"fontfile='{font_path}':"
@@ -433,10 +485,18 @@ def _burn_captions(
     vf = ",".join(drawtext_filters)
     _run_ffmpeg(
         [
-            "-i", video_path,
-            "-vf", vf,
-            "-c:v", "libx264", "-preset", "medium", "-crf", "20",
-            "-c:a", "copy",
+            "-i",
+            video_path,
+            "-vf",
+            vf,
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "20",
+            "-c:a",
+            "copy",
             output_path,
         ],
         timeout=180,
@@ -444,9 +504,7 @@ def _burn_captions(
     return output_path
 
 
-def render_video(
-    composition_data: dict, output_path: str, session: Session
-) -> str:
+def render_video(composition_data: dict, output_path: str, session: Session) -> str:
     """Render a complete episode video from composition JSON.
 
     This is the main entry point, called by compose_and_render_task.
@@ -466,7 +524,9 @@ def render_video(
     with tempfile.TemporaryDirectory(prefix="scooby_render_") as tmp_dir:
         logger.info(
             "Rendering %d scenes to %s (tmp: %s)",
-            len(scenes), output_path, tmp_dir,
+            len(scenes),
+            output_path,
+            tmp_dir,
         )
 
         # Step 1: Extract all asset blobs to temp files
@@ -475,7 +535,9 @@ def render_video(
         # Step 2: Render each scene as an individual clip
         scene_clips: list[tuple[str, float]] = []
         for i, scene_spec in enumerate(scenes):
-            logger.info("Rendering scene %d/%d [%s]", i + 1, len(scenes), scene_spec.get("beatLabel", "?"))
+            logger.info(
+                "Rendering scene %d/%d [%s]", i + 1, len(scenes), scene_spec.get("beatLabel", "?")
+            )
             clip_path, duration = _render_scene_clip(scene_spec, asset_paths, tmp_dir, i)
             scene_clips.append((clip_path, duration))
 
@@ -487,9 +549,7 @@ def render_video(
 
         # Step 4: Add voiceover audio
         logger.info("Mixing audio")
-        video_with_audio = _add_audio(
-            concat_video, scenes, scene_durations, asset_paths, tmp_dir
-        )
+        video_with_audio = _add_audio(concat_video, scenes, scene_durations, asset_paths, tmp_dir)
 
         # Step 5: Burn captions
         logger.info("Burning captions")

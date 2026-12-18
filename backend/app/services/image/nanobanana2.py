@@ -58,7 +58,8 @@ def generate_image_nb2(
 
     logger.info(
         "Generating image via Nanobanana 2 (%d reference frame(s)): %s",
-        len(reference_images or []), full_prompt[:100],
+        len(reference_images or []),
+        full_prompt[:100],
     )
 
     response = client.models.generate_content(

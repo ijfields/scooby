@@ -35,7 +35,7 @@ class GenerationJob(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
-    episode: Mapped["Episode"] = relationship(back_populates="generation_jobs")
+    episode: Mapped[Episode] = relationship(back_populates="generation_jobs")
 
     __table_args__ = (
         Index("idx_gen_jobs_episode_id", "episode_id"),

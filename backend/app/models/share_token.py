@@ -29,7 +29,7 @@ class ShareToken(Base):
     )
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    episode: Mapped["Episode"] = relationship()
+    episode: Mapped[Episode] = relationship()
 
     __table_args__ = (
         Index("idx_share_tokens_token", "token"),

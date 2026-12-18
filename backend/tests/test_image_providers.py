@@ -41,9 +41,7 @@ class TestImageProviderFallback:
         mock = s.start()
         mock.IMAGE_PROVIDER = primary
         mock.image_provider_fallbacks_list = fallbacks
-        reg = patch.dict(
-            "app.services.image.providers.IMAGE_PROVIDERS", registry, clear=True
-        )
+        reg = patch.dict("app.services.image.providers.IMAGE_PROVIDERS", registry, clear=True)
         reg.start()
         return [s, reg]
 

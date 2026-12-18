@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -29,9 +29,7 @@ class TestYouTubeTranscriptService:
     def test_fetch_transcript_handles_no_transcript(self, mock_api):
         from youtube_transcript_api import NoTranscriptFound
 
-        mock_api.return_value.fetch.side_effect = NoTranscriptFound(
-            "dQw4w9WgXcQ", ["en"], []
-        )
+        mock_api.return_value.fetch.side_effect = NoTranscriptFound("dQw4w9WgXcQ", ["en"], [])
 
         from app.services.youtube.transcript import fetch_transcript
 
@@ -158,16 +156,25 @@ class TestSeriesPlanSchemas:
             total_episodes=3,  # schema enforces 3-8 episodes
             episodes=[
                 EpisodePlan(
-                    episode_number=1, title="Ep1", angle="A1",
-                    key_content="C1", hook_suggestion="H1",
+                    episode_number=1,
+                    title="Ep1",
+                    angle="A1",
+                    key_content="C1",
+                    hook_suggestion="H1",
                 ),
                 EpisodePlan(
-                    episode_number=2, title="Ep2", angle="A2",
-                    key_content="C2", hook_suggestion="H2",
+                    episode_number=2,
+                    title="Ep2",
+                    angle="A2",
+                    key_content="C2",
+                    hook_suggestion="H2",
                 ),
                 EpisodePlan(
-                    episode_number=3, title="Ep3", angle="A3",
-                    key_content="C3", hook_suggestion="H3",
+                    episode_number=3,
+                    title="Ep3",
+                    angle="A3",
+                    key_content="C3",
+                    hook_suggestion="H3",
                 ),
             ],
         )
