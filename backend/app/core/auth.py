@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING, cast
+
 import httpx
 import jwt
 from fastapi import Depends, HTTPException, Request, status
@@ -7,6 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_db
 from app.core.config import settings
 from app.models.user import User
+
+if TYPE_CHECKING:
+    from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 
 _jwks_cache: dict | None = None
 
@@ -70,7 +75,7 @@ async def get_current_clerk_user_id(request: Request) -> str:
 
         payload = jwt.decode(
             token,
-            key=public_keys[kid],
+            key=cast("RSAPublicKey", public_keys[kid]),
             algorithms=["RS256"],
             options={"verify_aud": False},
         )

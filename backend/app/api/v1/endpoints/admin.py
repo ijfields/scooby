@@ -68,7 +68,7 @@ async def providers_overview(
         return {
             "name": key,
             "vendor": vendor,
-            "vendor_label": VENDORS.get(vendor, vendor),
+            "vendor_label": VENDORS.get(vendor, vendor) if vendor else vendor,
             "kind": cat.get("kind"),
             "cost_model": cat.get("cost_model", "Unknown"),
             "approx_price": cat.get("approx_price", "—"),

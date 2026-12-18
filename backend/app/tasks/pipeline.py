@@ -6,6 +6,7 @@ import logging
 import os
 import tempfile
 from datetime import UTC, datetime
+from decimal import Decimal
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session as SyncSession
@@ -129,7 +130,7 @@ def regenerate_scene_image_task(self, scene_id: str, job_id: str) -> dict:
         job = session.execute(select(GenerationJob).where(GenerationJob.id == job_id)).scalar_one()
         job.status = "running"
         job.stage = "Generating image"
-        job.progress = 10
+        job.progress = Decimal(10)
         job.started_at = datetime.now(UTC)
         session.commit()
 
@@ -209,7 +210,7 @@ def regenerate_scene_image_task(self, scene_id: str, job_id: str) -> dict:
         )
 
         job.status = "completed"
-        job.progress = 100
+        job.progress = Decimal(100)
         job.stage = "Image ready"
         job.completed_at = datetime.now(UTC)
         session.commit()
@@ -484,7 +485,9 @@ def compose_and_render_task(self, episode_id: str) -> dict:
         episode.status = "preview_ready"
         fps = composition.get("fps", 30)
         total_frames = composition.get("totalDurationFrames", 0)
-        episode.final_video_duration_sec = round(total_frames / fps, 2) if fps else 0
+        episode.final_video_duration_sec = (
+            Decimal(str(round(total_frames / fps, 2))) if fps else Decimal(0)
+        )
 
         session.commit()
         return {
@@ -521,13 +524,13 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
 
         # Step 1: Generate images
         job.stage = "Generating images"
-        job.progress = 10
+        job.progress = Decimal(10)
         session.commit()
         generate_images_task(episode_id)
 
         # Step 2: Animate scene images (if animation provider is configured)
         job.stage = "Animating scenes"
-        job.progress = 40
+        job.progress = Decimal(40)
         session.commit()
         try:
             anim_result = generate_animations_task(episode_id)
@@ -540,7 +543,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
 
         # Step 3: Generate voiceovers (non-fatal — continues if TTS fails)
         job.stage = "Generating voiceovers"
-        job.progress = 60
+        job.progress = Decimal(60)
         session.commit()
         try:
             vo_result = generate_voiceovers_task(episode_id)
@@ -553,7 +556,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
 
         # Step 4: Compose and render (non-fatal — slideshow preview still works without final MP4)
         job.stage = "Rendering video"
-        job.progress = 85
+        job.progress = Decimal(85)
         session.commit()
         render_succeeded = False
         try:
@@ -572,7 +575,7 @@ def run_full_pipeline_task(self, episode_id: str) -> dict:
                 episode.status = "preview_ready"
 
         job.status = "completed"
-        job.progress = 100
+        job.progress = Decimal(100)
         job.stage = "Video ready"
         job.completed_at = datetime.now(UTC)
 

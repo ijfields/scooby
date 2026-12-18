@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
+from decimal import Decimal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -72,7 +73,7 @@ def generate_scene_breakdown_task(self, episode_id: str, story_text: str) -> dic
 
         if job:
             job.status = "completed"
-            job.progress = 100
+            job.progress = Decimal(100)
             job.stage = "Scene breakdown complete"
             job.completed_at = datetime.now(UTC)
 

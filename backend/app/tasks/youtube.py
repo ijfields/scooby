@@ -149,7 +149,7 @@ def approve_series_task(
         if story.status != "plan_ready":
             raise ValueError(f"Story status is '{story.status}', expected 'plan_ready'")
 
-        plan_data = story.source_meta.get("series_plan")
+        plan_data = (story.source_meta or {}).get("series_plan")
         if not plan_data:
             raise ValueError("No series plan found in source_meta")
 

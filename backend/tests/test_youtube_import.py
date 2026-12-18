@@ -93,7 +93,7 @@ class TestSeriesPlanner:
         # The Anthropic client is constructed at module import, so patch the
         # already-built `client`, not the anthropic.Anthropic class.
         mock_message = MagicMock()
-        mock_message.content = [MagicMock(text=_valid_plan_json(3))]
+        mock_message.content = [MagicMock(type="text", text=_valid_plan_json(3))]
         mock_client.messages.create.return_value = mock_message
 
         from app.services.ai.series_planner import generate_series_plan
@@ -112,7 +112,7 @@ class TestSeriesPlanner:
     @patch("app.services.ai.series_planner.client")
     def test_generate_series_plan_sends_transcript_to_claude(self, mock_client):
         mock_message = MagicMock()
-        mock_message.content = [MagicMock(text=_valid_plan_json(3))]
+        mock_message.content = [MagicMock(type="text", text=_valid_plan_json(3))]
         mock_client.messages.create.return_value = mock_message
 
         from app.services.ai.series_planner import generate_series_plan

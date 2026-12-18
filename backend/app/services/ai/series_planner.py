@@ -125,7 +125,7 @@ Each episode should have a unique angle and be self-contained."""
         temperature=0.7,
     )
 
-    raw_response = message.content[0].text
+    raw_response = next((b.text for b in message.content if b.type == "text"), "")
     return _validate_and_parse(raw_response)
 
 

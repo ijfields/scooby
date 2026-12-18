@@ -115,7 +115,7 @@ def _prepare_assets(session: Session, composition: dict, tmp_dir: str) -> dict[s
             logger.warning("Asset %s not found or has no data", aid)
             continue
 
-        ext = extensions.get(asset.mime_type, ".bin")
+        ext = extensions.get(asset.mime_type or "", ".bin")
         filepath = os.path.join(tmp_dir, f"asset_{aid}{ext}")
         with open(filepath, "wb") as f:
             f.write(asset.file_data)

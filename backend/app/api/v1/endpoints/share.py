@@ -176,7 +176,7 @@ async def get_shared_preview(
                 beat_label=scene.beat_label,
                 visual_description=scene.visual_description,
                 narration_text=scene.narration_text,
-                duration_sec=scene.duration_sec,
+                duration_sec=float(scene.duration_sec) if scene.duration_sec is not None else None,
                 assets=asset_infos,
             )
         )

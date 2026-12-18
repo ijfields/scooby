@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import router as v1_router
 from app.core.config import settings
-from app.services.ai.model_check import check_claude_models, log_model_check
+from app.services.ai.model_check import ModelCheckResult, check_claude_models, log_model_check
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +66,6 @@ async def health() -> dict:
 
 
 @app.get("/health/models")
-async def health_models() -> dict:
+async def health_models() -> ModelCheckResult:
     """Re-run the model check live (used by the scheduled monitor / on demand)."""
     return check_claude_models()
